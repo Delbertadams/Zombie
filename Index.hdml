@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Zombie Shooter</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: Arial, sans-serif; color: #fff; touch-action: none; }
+  canvas { display: block; }
+  #hud { position: fixed; top: 8px; left: 8px; font-size: 16px; text-shadow: 1px 1px 2px #000; pointer-events: none; }
+  #crosshair { position: fixed; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; }
+  .btn { position: fixed; padding: 14px 18px; background: rgba(255,255,255,0.2); border: 2px solid #fff; border-radius: 12px; font-size: 16px; color: #fff; user-select: none; }
+  #shootBtn { right: 20px; bottom: 30px; background: rgba(255,0,0,0.4); }
+  #shopBtn { right: 20px; top: 10px; }
+  #viewBtn { right: 20px; top: 70px; }
+  #joy { position: fixed; left: 20px; bottom: 30px; width: 120px; height: 120px; border-radius: 60px; background: rgba(255,255,255,0.15); border: 2px solid #fff; }
+  #stick { position: absolute; left: 40px; top: 40px; width: 40px; height: 40px; border-radius: 20px; background: rgba(255,255,255,0.6); }
+  #shop, #over { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 20px; text-align: center; }
+  #shop button, #over button { padding: 14px 20px; font-size: 18px; border-radius: 10px; border: none; }
+</style>
+</head>
+<body>
+<div id="hud"></div>
+<div id="crosshair"></div>
+<div id="joy"><div id="stick"></div></div>
+<div class="btn" id="shootBtn">FIRE</div>
+<div class="btn" id="shopBtn">SHOP</div>
+<div class="btn" id="viewBtn">VIEW</div>
+<div id="shop"></div>
+<div id="over"></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x151a24);
+scene.fog = new THREE.Fog(0x151a24, 10, 60);
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(10, 20, 10);
+scene.add(sun);
+
+const ARENA = 40;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(ARENA * 2, ARENA * 2), new THREE.MeshLambertMaterial({ color: 0x2b3a2b }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const wallMat = new THREE.MeshLambertMaterial({ color: 0x444444 });
+for (const [x, z, w, d] of [[0, -ARENA, ARENA * 2, 1], [0, ARENA, ARENA * 2, 1], [-ARENA, 0, 1, ARENA * 2], [ARENA, 0, 1, ARENA * 2]]) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 4, d), wallMat);
+  wall.position.set(x, 2, z);
+  scene.add(wall);
+}
+
+// ---- Game state ----
+const state = {
+  hp: 100, maxHp: 100, points: 0, wave: 0, kills: 0,
+  damage: 1, fireDelay: 0.35, speed: 8, thirdPerson: false,
+  alive: true, shopOpen: false
+};
+</script>
+</body>
+</html>
